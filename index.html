@@ -1,0 +1,160 @@
+‎<!DOCTYPE html>
+‎<html lang="en">
+‎<head>
+‎<meta charset="UTF-8"/>
+‎<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+‎<title>ExamEdge</title>
+‎
+‎<style>
+‎body { margin:0; font-family:Arial; background:#0f172a; color:white; }
+‎.screen { display:none; height:100vh; justify-content:center; align-items:center; flex-direction:column; }
+‎.active { display:flex; }
+‎
+‎.card { background:#1e293b; padding:20px; border-radius:12px; width:320px; text-align:center; }
+‎
+‎input, button {
+‎  width:100%; padding:10px; margin:5px 0; border:none; border-radius:6px;
+‎}
+‎
+‎button { cursor:pointer; background:#3b82f6; color:white; }
+‎
+‎.qbox { max-width:500px; }
+‎.option { background:#334155; margin:5px 0; padding:10px; cursor:pointer; border-radius:6px; }
+‎.option:hover { background:#475569; }
+‎</style>
+‎</head>
+‎
+‎<body>
+‎
+‎<!-- LOGIN -->
+‎<div id="login" class="screen active">
+‎  <div class="card">
+‎    <h2>ExamEdge Login</h2>
+‎    <input id="email" placeholder="Email">
+‎    <input id="password" type="password" placeholder="Password">
+‎    <button onclick="login()">Login</button>
+‎    <button onclick="signup()">Sign Up</button>
+‎    <p id="msg"></p>
+‎  </div>
+‎</div>
+‎
+‎<!-- DASHBOARD -->
+‎<div id="dash" class="screen">
+‎  <div class="card">
+‎    <h2>Welcome 🎉</h2>
+‎    <p id="user"></p>
+‎    <button onclick="startQuiz()">Start Quiz</button>
+‎    <button onclick="logout()">Logout</button>
+‎  </div>
+‎</div>
+‎
+‎<!-- QUIZ -->
+‎<div id="quiz" class="screen">
+‎  <div class="card qbox">
+‎    <h3 id="qtext"></h3>
+‎    <div id="options"></div>
+‎    <button onclick="nextQ()">Next</button>
+‎  </div>
+‎</div>
+‎
+‎<!-- FIREBASE -->
+‎<script type="module">
+‎import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+‎import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged }
+‎from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+‎
+‎ const firebaseConfig = {
+‎  apiKey: "AIzaSyCWnOkuqvTG4BPLVqM9mHUQaistptZWw70",
+‎  authDomain: "examedge-36d45.firebaseapp.com",
+‎  projectId: "examedge-36d45",
+‎  storageBucket: "examedge-36d45.firebasestorage.app",
+‎  messagingSenderId: "94975104031",
+‎  appId: "1:94975104031:web:2aa76e14f7ba84c140b12a",
+‎  measurementId: "G-LY0WH6V3VZ"
+‎};
+‎
+‎const app = initializeApp(firebaseConfig);
+‎const auth = getAuth(app);
+‎
+‎// SIMPLE QUESTION BANK
+‎const questions = [
+‎  {q:"2 + 2 = ?", opts:["1","2","3","4"], ans:"4"},
+‎  {q:"Capital of Nigeria?", opts:["Lagos","Abuja","Kano","Ibadan"], ans:"Abuja"},
+‎  {q:"5 x 3 = ?", opts:["15","10","8","20"], ans:"15"}
+‎];
+‎
+‎let current = 0;
+‎let score = 0;
+‎
+‎// SCREEN SWITCH
+‎function show(id){
+‎  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+‎  document.getElementById(id).classList.add("active");
+‎}
+‎
+‎// AUTH
+‎window.login = async function(){
+‎  try{
+‎    await signInWithEmailAndPassword(auth, email.value, password.value);
+‎    msg.innerText = "Login success";
+‎  }catch(e){ msg.innerText = e.message; }
+‎}
+‎
+‎window.signup = async function(){
+‎  try{
+‎    await createUserWithEmailAndPassword(auth, email.value, password.value);
+‎    msg.innerText = "Account created";
+‎  }catch(e){ msg.innerText = e.message; }
+‎}
+‎
+‎window.logout = async function(){
+‎  await signOut(auth);
+‎}
+‎
+‎// AUTH STATE
+‎onAuthStateChanged(auth, user=>{
+‎  if(user){
+‎    user.innerText = user.email;
+‎    show("dash");
+‎  } else {
+‎    show("login");
+‎  }
+‎});
+‎
+‎// QUIZ
+‎window.startQuiz = function(){
+‎  current = 0;
+‎  score = 0;
+‎  loadQ();
+‎  show("quiz");
+‎}
+‎
+‎function loadQ(){
+‎  let q = questions[current];
+‎  document.getElementById("qtext").innerText = q.q;
+‎
+‎  let html = "";
+‎  q.opts.forEach(o=>{
+‎    html += `<div class="option" onclick="selectAns('${o}')">${o}</div>`;
+‎  });
+‎
+‎  document.getElementById("options").innerHTML = html;
+‎}
+‎
+‎window.selectAns = function(ans){
+‎  if(ans === questions[current].ans) score++;
+‎}
+‎
+‎window.nextQ = function(){
+‎  current++;
+‎  if(current < questions.length){
+‎    loadQ();
+‎  } else {
+‎    alert("Done! Score: " + score + "/" + questions.length);
+‎    show("dash");
+‎  }
+‎}
+‎</script>
+‎
+‎</body>
+‎</html>
